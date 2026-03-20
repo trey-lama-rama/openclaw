@@ -284,6 +284,12 @@ export function handleMessageEnd(
   if (ctx.state.deterministicApprovalPromptSent) {
     return;
   }
+  // Skip text delivery for toolUse turns — the same or similar text will be
+  // delivered on the final "stop" turn.  Emitting it here causes duplicate
+  // messages in channels like Telegram.
+  if (assistantMessage.stopReason === "toolUse") {
+    return;
+  }
   promoteThinkingTagsToBlocks(assistantMessage);
 
   const rawText = extractAssistantText(assistantMessage);
